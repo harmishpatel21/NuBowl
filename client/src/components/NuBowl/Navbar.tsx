@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { Menu, X, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLocation } from "wouter";
 
 interface NavbarProps {
   isScrolled: boolean;
@@ -26,6 +27,7 @@ export default function Navbar({
   toggleMobileMenu,
   closeMobileMenu
 }: NavbarProps) {
+  const [, navigate] = useLocation();
 
   const handleScrollTo = (id: string) => {
     const element = document.querySelector(id);
@@ -97,7 +99,7 @@ export default function Navbar({
             >
               <Button
                 className="bg-primary/90 hover:bg-primary text-white rounded-full px-5 flex items-center shadow-md"
-                onClick={() => alert("Coming soon: Online ordering")}
+                onClick={() => navigate("/order")}
               >
                 <ShoppingBag className="h-4 w-4 mr-2" />
                 <span>Order Now</span>
@@ -163,7 +165,7 @@ export default function Navbar({
           >
             <Button
               className="w-full bg-primary text-white py-5 rounded-lg hover:bg-primary/90 transition-colors shadow-md"
-              onClick={() => alert("Coming soon: Online ordering")}
+              onClick={() => navigate("/order")}
             >
               <ShoppingBag className="h-4 w-4 mr-2" />
               <span>Order Now</span>
