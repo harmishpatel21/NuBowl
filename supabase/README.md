@@ -9,9 +9,10 @@
 Browser `/order` page → Netlify function `/api/orders` (validates) → Supabase `place_order()`
 (computes the price and saves the row). The newsletter form uses `/api/subscribe` → `subscribe()`.
 
-Netlify environment variables needed (Project configuration → Environment variables):
-- `SUPABASE_URL` — `https://gfjorokpdbtjrtcjceys.supabase.co`
-- `SUPABASE_PUBLISHABLE_KEY` — Supabase → Project Settings → API Keys → *Publishable key*
+Netlify environment variables: set automatically by Netlify's **Supabase extension**
+(Project configuration → Supabase → connected to the `nubowl` project), which provides
+`SUPABASE_DATABASE_URL` and `SUPABASE_ANON_KEY`. The functions only use the public anon key.
+(`SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` also work if set by hand.)
 
 ## Changing prices
 Update **both** `shared/pricing.ts` (what the site shows) and the `values (...)` list in
