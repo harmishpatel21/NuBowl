@@ -17,7 +17,14 @@ import {
   type PaymentMethod,
 } from "@shared/pricing";
 import { orderSchema, type OrderResponse } from "@shared/order";
-import { OUTSIDE_AREA_MESSAGE, POSTAL_CODE_RE, isInDeliveryArea, normalizePostalCode } from "@shared/delivery";
+import {
+  DELIVERY_AREA_LIST,
+  OUTSIDE_AREA_MESSAGE,
+  POSTAL_CODE_EXAMPLE,
+  POSTAL_CODE_RE,
+  isInDeliveryArea,
+  normalizePostalCode,
+} from "@shared/delivery";
 
 type FieldErrors = Partial<Record<string, string>>;
 
@@ -190,7 +197,7 @@ export default function OrderPage() {
           <ArrowLeft className="h-4 w-4 mr-1" /> Back to NuBowl
         </Link>
         <h1 className="text-4xl md:text-5xl font-poppins font-bold text-primary mb-3">Place your order</h1>
-        <p className="text-lg text-gray-600 mb-10">Pick a pack, mix &amp; match flavours, and we'll deliver across the GTA.</p>
+        <p className="text-lg text-gray-600 mb-10">Pick a pack, mix &amp; match flavours, and we'll deliver to {DELIVERY_AREA_LIST}.</p>
 
         <form onSubmit={onSubmit} noValidate className="lg:grid lg:grid-cols-12 lg:gap-10 items-start">
           <div className="lg:col-span-8 space-y-8">
@@ -216,7 +223,7 @@ export default function OrderPage() {
                     <div className="text-xs text-gray-500 mt-1 flex items-center gap-1">
                       {p.freeDelivery ? (
                         <>
-                          <Truck className="h-3.5 w-3.5" /> Free GTA delivery
+                          <Truck className="h-3.5 w-3.5" /> Free delivery
                         </>
                       ) : (
                         <>+ {formatCents(computeTotals(p).deliveryCents)} delivery</>
@@ -309,12 +316,12 @@ export default function OrderPage() {
                 </div>
                 <div>
                   <Label htmlFor="city">City</Label>
-                  <Input id="city" autoComplete="address-level2" placeholder="Toronto" value={details.city} onChange={setField("city")} className="mt-1.5" />
+                  <Input id="city" autoComplete="address-level2" placeholder="Brampton" value={details.city} onChange={setField("city")} className="mt-1.5" />
                   {errorText("city")}
                 </div>
                 <div>
                   <Label htmlFor="postalCode">Postal code</Label>
-                  <Input id="postalCode" autoComplete="postal-code" placeholder="M5V 2T6" value={details.postalCode} onChange={setField("postalCode")} className="mt-1.5" />
+                  <Input id="postalCode" autoComplete="postal-code" placeholder={POSTAL_CODE_EXAMPLE} value={details.postalCode} onChange={setField("postalCode")} className="mt-1.5" />
                   {outsideArea ? null : errorText("postalCode")}
                 </div>
                 <div>
@@ -363,7 +370,7 @@ export default function OrderPage() {
                 </div>
               ) : (
                 <p className="text-sm text-gray-500 mt-4">
-                  We deliver across the Greater Toronto Area: Toronto, Peel, York, Durham and Halton.
+                  We deliver to {DELIVERY_AREA_LIST}.
                 </p>
               )}
             </section>
@@ -422,7 +429,7 @@ export default function OrderPage() {
                   <dd>{formatCents(totals.subtotalCents)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt>GTA delivery</dt>
+                  <dt>Delivery</dt>
                   <dd>{totals.deliveryCents === 0 ? "Free" : formatCents(totals.deliveryCents)}</dd>
                 </div>
                 <div className="flex justify-between text-lg font-bold text-gray-900 pt-2 border-t border-gray-100">

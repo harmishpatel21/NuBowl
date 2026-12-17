@@ -1,6 +1,6 @@
 # NuBowl
 
-Marketing site + online ordering for NuBowl (healthy oats & smoothies, GTA delivery).
+Marketing site + online ordering for NuBowl (healthy oats & smoothies, delivery to Brampton, Etobicoke, North York, Scarborough and Vaughan).
 
 ## Stack
 - **Frontend:** React 18 + Vite 5 + Tailwind + shadcn/ui, routing with `wouter`. Lives in `client/`.
@@ -21,7 +21,7 @@ npm run verify         # check + lint + test + build — run before every PR
 
 ## Rules
 - **Prices are computed server-side.** Never trust totals from the browser. `place_order()` in SQL is what is charged.
-- **Keep `shared/` and `supabase/schema.sql` in sync**: pack ids/names/cups/prices, delivery fee, payment methods and GTA FSAs. `shared/schema-sync.test.ts` enforces this. SQL changes must also be re-run manually in the Supabase SQL editor — call this out in the PR.
+- **Keep `shared/` and `supabase/schema.sql` in sync**: pack ids/names/cups/prices, delivery fee, payment methods and delivery-area FSAs. `shared/schema-sync.test.ts` enforces this. SQL changes must also be re-run manually in the Supabase SQL editor — call this out in the PR.
 - **Tests:** shared logic tests sit next to the file (`shared/*.test.ts`). Function tests go in `test/functions/` — **never** put tests or helpers in `netlify/functions/`: Netlify deploys every file there as a function. Mock `netlify/lib/supabase` in function tests; never hit a real database.
 - Any change to `shared/` or `netlify/` needs tests. UI-only changes need at least a manual check on the PR preview deploy.
 - `client/src/components/ui/` is generated shadcn/ui code — don't hand-edit unless necessary.

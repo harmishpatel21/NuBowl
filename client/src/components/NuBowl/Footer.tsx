@@ -21,6 +21,7 @@ import {
   CheckCircle
 } from "lucide-react";
 import { FaFacebook, FaInstagram, FaTwitter } from "react-icons/fa6";
+import { DELIVERY_AREA_LIST } from "@shared/delivery";
 
 const subscribeSchema = z.object({
   email: z.string().email("Please enter a valid email address")
@@ -271,7 +272,7 @@ export default function Footer() {
               <li className="flex items-start">
                 <Truck className="h-5 w-5 text-primary mt-0.5 mr-3" />
                 <span className="text-gray-600">
-                  Fast and reliable delivery across GTA
+                  Fast, reliable delivery in {DELIVERY_AREA_LIST}
                 </span>
               </li>
               <li className="flex items-start">

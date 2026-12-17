@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { GTA_FSAS } from "./delivery";
+import { DELIVERY_AREAS, DELIVERY_FSAS } from "./delivery";
 import { DELIVERY_FEE_CENTS, PACKS, PAYMENT_METHODS } from "./pricing";
 
 const sql = readFileSync(path.resolve(__dirname, "..", "supabase", "schema.sql"), "utf8");
@@ -25,11 +25,27 @@ describe("supabase/schema.sql stays in sync with shared/", () => {
     );
   });
 
-  it("has the same GTA delivery FSAs", () => {
-    const area = placeOrder.slice(placeOrder.indexOf("GTA delivery area"), placeOrder.indexOf("outside delivery area"));
-    const sqlFsas = [...area.matchAll(/'(L\d[A-Z])'/g)].map((m) => m[1]);
-    expect(new Set(sqlFsas)).toEqual(new Set(GTA_FSAS));
-    expect(sqlFsas.length).toBe(GTA_FSAS.size);
+  const areaStart = placeOrder.indexOf("-- Delivery area");
+  const areaSql = placeOrder.slice(areaStart, placeOrder.indexOf("outside delivery area"));
+
+  it("has the same delivery FSAs", () => {
+    expect(areaStart).toBeGreaterThan(-1);
+    const sqlFsas = [...areaSql.matchAll(/'([A-Z]\d[A-Z])'/g)].map((m) => m[1]);
+    expect(new Set(sqlFsas)).toEqual(new Set(DELIVERY_FSAS));
+    expect(sqlFsas.length).toBe(DELIVERY_FSAS.size);
+  });
+
+  it("groups the SQL FSAs by the same areas", () => {
+    const groups = [...areaSql.matchAll(/-- ([A-Za-z ]+)\r?\n\s*((?:'[A-Z]\d[A-Z]',?)+)/g)].map(([, name, list]) => ({
+      name: name.trim(),
+      fsas: [...list.matchAll(/'([A-Z]\d[A-Z])'/g)].map((m) => m[1]),
+    }));
+    expect(groups).toEqual(DELIVERY_AREAS.map((a) => ({ name: a.name, fsas: [...a.fsas] })));
+  });
+
+  it("checks the postal code only against the FSA list (no blanket M-prefix or pattern rule)", () => {
+    // Any `or`, LIKE, regex match or 1-character prefix would let codes outside the list through.
+    expect(areaSql).not.toMatch(/\bor\b|\blike\b|~|,\s*1\s*\)/i);
   });
 
   it("allows the same payment methods", () => {

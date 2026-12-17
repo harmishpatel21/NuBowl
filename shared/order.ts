@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { FLAVOURS, PACKS, PAYMENT_METHODS, getPack } from "./pricing";
-import { OUTSIDE_AREA_MESSAGE, POSTAL_CODE_RE, isInDeliveryArea } from "./delivery";
+import { OUTSIDE_AREA_MESSAGE, POSTAL_CODE_EXAMPLE, POSTAL_CODE_RE, isInDeliveryArea } from "./delivery";
 
 const packIds = PACKS.map((p) => p.id) as [string, ...string[]];
 const paymentIds = Object.keys(PAYMENT_METHODS) as [string, ...string[]];
@@ -28,7 +28,7 @@ export const orderSchema = z
       .string()
       .trim()
       .toUpperCase()
-      .regex(POSTAL_CODE_RE, "Please enter a valid postal code (e.g. M5V 2T6)")
+      .regex(POSTAL_CODE_RE, `Please enter a valid postal code (e.g. ${POSTAL_CODE_EXAMPLE})`)
       .refine(isInDeliveryArea, OUTSIDE_AREA_MESSAGE),
     deliveryDate: z
       .string()

@@ -1,6 +1,6 @@
 # NuBowl
 
-Website and online ordering for NuBowl — healthy oats & smoothies delivered across the Greater Toronto Area.
+Website and online ordering for NuBowl — healthy oats & smoothies delivered to Brampton, Etobicoke, North York, Scarborough and Vaughan.
 
 **Stack:** React + Vite + Tailwind (frontend) · Netlify Functions (API) · Supabase (database) · Vitest + ESLint · GitHub Actions (CI/CD)
 

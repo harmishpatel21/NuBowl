@@ -11,6 +11,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
+import { DELIVERY_AREA_LIST } from "@shared/delivery";
+import { DELIVERY_FEE_CENTS, formatCents } from "@shared/pricing";
 
 const contactFormSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -315,7 +317,7 @@ export default function Contact() {
             <div className="p-6 bg-cream/30 rounded-xl">
               <h4 className="text-xl font-semibold text-gray-800 mb-2">Where do you deliver?</h4>
               <p className="text-gray-600">
-                We currently deliver across the Greater Toronto Area. Delivery is a flat $4.99, and free with the Family Pack. Choose your preferred delivery date when you order.
+                We currently deliver to {DELIVERY_AREA_LIST}. Delivery is a flat {formatCents(DELIVERY_FEE_CENTS)}, and free with the Family Pack. Choose your preferred delivery date when you order.
               </p>
             </div>
 
