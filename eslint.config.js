@@ -28,6 +28,10 @@ export default tseslint.config(
     },
   },
   {
+    files: ["scripts/**/*.{js,mjs}"],
+    languageOptions: { globals: globals.node },
+  },
+  {
     files: ["**/tailwind.config.ts"],
     rules: { "@typescript-eslint/no-require-imports": "off" },
   },

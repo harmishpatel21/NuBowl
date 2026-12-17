@@ -13,7 +13,7 @@ Marketing site + online ordering for NuBowl (healthy oats & smoothies, GTA deliv
 npm run dev            # Vite dev server on :4000 (no API; use `npx netlify-cli dev` for functions)
 npm run check          # tsc type-check
 npm run lint           # eslint
-npm run test           # vitest (unit + function tests)
+npm run test           # vitest (unit + function tests) — use this, not bare `npx vitest` (Windows drive-letter workaround in scripts/vitest.mjs)
 npm run test:coverage
 npm run build          # -> dist/
 npm run verify         # check + lint + test + build — run before every PR
