@@ -4,3 +4,10 @@ dist
 server/public
 vite.config.ts.*
 *.tar.gz
+coverage
+.netlify
+.env
+.env.*
+!.env.example
+deploy.json
+.claude/settings.local.json

@@ -1,0 +1,150 @@
+# CI/CD for NuBowl.
+#  - Every PR and every push to main: type-check, lint, test (with coverage) and build.
+#  - PRs:        deploy a Netlify preview once checks pass, and link it on the PR.
+#  - main:       deploy to production once checks pass.
+#
+# Required repo secrets: NETLIFY_AUTH_TOKEN, NETLIFY_SITE_ID (see README "Deployment").
+# Netlify's own Git builds should be stopped so each commit is deployed only once,
+# and only after the checks below are green.
+name: CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  NETLIFY_CLI: netlify-cli@27
+
+jobs:
+  verify:
+    name: Type-check, lint, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run lint
+      - run: npm run test:coverage
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ -f coverage/coverage-summary.json ]; then
+            node -e '
+              const t = require("./coverage/coverage-summary.json").total;
+              const row = (k) => `| ${k} | ${t[k].pct}% |`;
+              console.log(["### Test coverage", "| Metric | % |", "|---|---|", ...["lines","statements","functions","branches"].map(row)].join("\n"));
+            ' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - run: npm run build
+      # Reports advisories on the run page without failing the build: the current
+      # critical one is in Vite (build tool), which needs a major upgrade to fix.
+      # Dependabot opens upgrade PRs; make this blocking again once Vite is upgraded.
+      - name: Audit production dependencies
+        run: |
+          if ! npm audit --omit=dev --audit-level=critical > audit.txt 2>&1; then
+            echo "::warning::npm audit found critical advisories (see step log)"
+            { echo "### ⚠️ npm audit (critical)"; echo '```'; grep -B1 "Severity: critical" audit.txt || tail -5 audit.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          cat audit.txt
+
+  deploy-preview:
+    name: Deploy preview
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    environment:
+      name: preview
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Deploy to Netlify (preview)
+        id: deploy
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          npx --yes "$NETLIFY_CLI" deploy --build --context deploy-preview \
+            --alias "pr-${{ github.event.pull_request.number }}" \
+            --message "PR #${{ github.event.pull_request.number }} @ ${GITHUB_SHA::7}" \
+            --json > deploy.json
+          echo "url=$(node -p 'require("./deploy.json").deploy_url')" >> "$GITHUB_OUTPUT"
+      - name: Comment preview URL on the PR
+        uses: actions/github-script@v7
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        with:
+          script: |
+            const marker = "<!-- netlify-preview -->";
+            const body = `${marker}\n🥣 **Preview deployed:** ${process.env.URL}\n\nCommit: ${context.sha.slice(0, 7)}`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const existing = comments.find((c) => c.body?.includes(marker));
+            if (existing) await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });
+
+  deploy-production:
+    name: Deploy production
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Deploy to Netlify (production)
+        id: deploy
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          npx --yes "$NETLIFY_CLI" deploy --build --prod \
+            --message "main @ ${GITHUB_SHA::7}" --json > deploy.json
+          echo "url=$(node -p 'const d = require("./deploy.json"); d.url || d.deploy_url')" >> "$GITHUB_OUTPUT"
+      - name: Smoke test
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          for path in / /order /price; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 5 "$URL$path")
+            echo "$path -> $code"
+            [ "$code" = "200" ] || { echo "::error::$path returned $code"; exit 1; }
+          done
+          # The orders API must be reachable (GET is rejected with 405, not 404).
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$URL/api/orders")
+          echo "/api/orders -> $code"
+          [ "$code" = "405" ] || { echo "::error::/api/orders returned $code (expected 405)"; exit 1; }
