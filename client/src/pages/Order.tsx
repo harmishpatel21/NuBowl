@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
-import { ArrowLeft, CheckCircle, Minus, Plus, Truck, Loader2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CheckCircle, Minus, Plus, Truck, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,6 +17,7 @@ import {
   type PaymentMethod,
 } from "@shared/pricing";
 import { orderSchema, type OrderResponse } from "@shared/order";
+import { OUTSIDE_AREA_MESSAGE, POSTAL_CODE_RE, isInDeliveryArea, normalizePostalCode } from "@shared/delivery";
 
 type FieldErrors = Partial<Record<string, string>>;
 
@@ -63,6 +64,8 @@ export default function OrderPage() {
   const totals = computeTotals(pack);
   const chosen = Object.values(qty).reduce((n, q) => n + q, 0);
   const remaining = pack.cups - chosen;
+  const postal = normalizePostalCode(details.postalCode);
+  const outsideArea = POSTAL_CODE_RE.test(postal) && !isInDeliveryArea(postal);
 
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
@@ -312,7 +315,7 @@ export default function OrderPage() {
                 <div>
                   <Label htmlFor="postalCode">Postal code</Label>
                   <Input id="postalCode" autoComplete="postal-code" placeholder="M5V 2T6" value={details.postalCode} onChange={setField("postalCode")} className="mt-1.5" />
-                  {errorText("postalCode")}
+                  {outsideArea ? null : errorText("postalCode")}
                 </div>
                 <div>
                   <Label htmlFor="deliveryDate">Preferred delivery date</Label>
@@ -344,7 +347,25 @@ export default function OrderPage() {
                   className="hidden"
                 />
               </div>
-              <p className="text-sm text-gray-500 mt-4">We currently deliver within the Greater Toronto Area.</p>
+              {outsideArea ? (
+                <div
+                  role="alert"
+                  className="mt-4 flex gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900"
+                >
+                  <AlertTriangle className="h-5 w-5 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium">{OUTSIDE_AREA_MESSAGE}</p>
+                    <p className="text-sm mt-1">
+                      Please check your postal code, or contact us at nubowl365@gmail.com and we'll let you know when we
+                      reach your area.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500 mt-4">
+                  We deliver across the Greater Toronto Area: Toronto, Peel, York, Durham and Halton.
+                </p>
+              )}
             </section>
 
             {/* 4. Payment */}
@@ -414,9 +435,14 @@ export default function OrderPage() {
                   {serverError}
                 </p>
               )}
+              {outsideArea && (
+                <p className="text-sm text-amber-800 mt-4">
+                  Your postal code is outside our delivery area, so this order can't be placed.
+                </p>
+              )}
               <Button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || outsideArea}
                 className="w-full mt-6 bg-primary hover:bg-primary/90 text-white py-6 rounded-xl text-lg font-medium shadow-lg"
               >
                 {submitting ? (
