@@ -16,8 +16,7 @@
     "verify": "npm run check && npm run lint && npm run test && npm run build"
   },
   "engines": {
-    "node": ">=22",
-    "npm": ">=11"
+    "node": ">=22"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

@@ -36,7 +36,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm install -g npm@11.3.0 && npm ci
+      - run: npm ci
       - run: npm run check
       - run: npm run lint
       - run: npm run test:coverage
@@ -72,7 +72,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm install -g npm@11.3.0 && npm ci
+      - run: npm ci
       - name: Deploy to Netlify (preview)
         id: deploy
         env:
@@ -117,7 +117,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm install -g npm@11.3.0 && npm ci
+      - run: npm ci
       - name: Deploy to Netlify (production)
         id: deploy
         env:
