@@ -4,11 +4,20 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { oatsProducts, smoothieProducts } from "@/lib/data";
+import { useLocation } from "wouter";
+import { formatCents, getPack, type PackId } from "@shared/pricing";
+
+const singlePrice = formatCents(getPack("single")!.priceCents);
+const trioPrice = formatCents(getPack("trio")!.priceCents);
+const familyPrice = formatCents(getPack("family")!.priceCents);
 import { ShoppingCart, Truck, Clock, Star, Settings, Phone } from "lucide-react";
 
 export default function Menu() {
   const [activeTab, setActiveTab] = useState("oats");
   const [selectedProduct, setSelectedProduct] = useState<number | null>(null);
+  const [, navigate] = useLocation();
+  const orderPack = (pack: PackId, flavour: string) =>
+    navigate(`/order?pack=${pack}&flavour=${encodeURIComponent(flavour)}`);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -105,7 +114,7 @@ export default function Menu() {
                     <div className="p-6">
                       <div className="flex items-start justify-between mb-2">
                         <h3 className="font-poppins font-semibold text-xl text-gray-800">{product.name}</h3>
-                        <span className="text-accent font-bold text-xl">${product.price}</span>
+                        <span className="text-accent font-bold text-xl">{singlePrice}</span>
                       </div>
                       
                       <div className="flex items-center mb-3">
@@ -134,14 +143,16 @@ export default function Menu() {
                         <Button 
                           className="flex-1 bg-cream hover:bg-cream/80 text-primary rounded-lg font-medium text-sm"
                           variant="outline"
+                          onClick={(e) => { e.stopPropagation(); orderPack("trio", product.name); }}
                         >
-                          3-Pack ($18)
+                          Trio Pack ({trioPrice})
                         </Button>
                         <Button 
                           className="flex-1 bg-primary hover:bg-primary/90 text-white rounded-lg font-medium text-sm"
+                          onClick={(e) => { e.stopPropagation(); orderPack("family", product.name); }}
                         >
                           <ShoppingCart className="mr-1.5 h-4 w-4" />
-                          6-Pack ($33)
+                          Family Pack ({familyPrice})
                         </Button>
                       </div>
                     </div>
@@ -183,7 +194,7 @@ export default function Menu() {
                     <div className="p-6">
                       <div className="flex items-start justify-between mb-2">
                         <h3 className="font-poppins font-semibold text-xl text-gray-800">{product.name}</h3>
-                        <span className="text-accent font-bold text-xl">${product.price}</span>
+                        <span className="text-accent font-bold text-xl">{singlePrice}</span>
                       </div>
                       
                       <div className="flex items-center mb-3">
@@ -212,14 +223,16 @@ export default function Menu() {
                         <Button 
                           className="flex-1 bg-cream hover:bg-cream/80 text-primary rounded-lg font-medium text-sm"
                           variant="outline"
+                          onClick={(e) => { e.stopPropagation(); orderPack("trio", product.name); }}
                         >
-                          3-Pack ($21)
+                          Trio Pack ({trioPrice})
                         </Button>
                         <Button 
                           className="flex-1 bg-primary hover:bg-primary/90 text-white rounded-lg font-medium text-sm"
+                          onClick={(e) => { e.stopPropagation(); orderPack("family", product.name); }}
                         >
                           <ShoppingCart className="mr-1.5 h-4 w-4" />
-                          6-Pack ($39)
+                          Family Pack ({familyPrice})
                         </Button>
                       </div>
                     </div>

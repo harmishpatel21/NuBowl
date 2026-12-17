@@ -115,7 +115,7 @@ export default function Contact() {
                   </div>
                   <div className="ml-4">
                     <h3 className="text-lg font-semibold text-gray-800">Email Us</h3>
-                    <a href="mailto:nubow365@gmail.com" className="mt-1 text-gray-600 hover:text-primary transition-colors">
+                    <a href="mailto:nubowl365@gmail.com" className="mt-1 text-gray-600 hover:text-primary transition-colors">
                       nubowl365@gmail.com
                     </a>
                   </div>
@@ -313,9 +313,9 @@ export default function Contact() {
             </div>
 
             <div className="p-6 bg-cream/30 rounded-xl">
-              <h4 className="text-xl font-semibold text-gray-800 mb-2">Do you ship nationwide?</h4>
+              <h4 className="text-xl font-semibold text-gray-800 mb-2">Where do you deliver?</h4>
               <p className="text-gray-600">
-                Yes, we offer shipping to all major cities across Canada with guaranteed 48-hour delivery to ensure your products arrive fresh and ready to enjoy.
+                We currently deliver across the Greater Toronto Area. Delivery is a flat $4.99, and free with the Family Pack. Choose your preferred delivery date when you order.
               </p>
             </div>
 
