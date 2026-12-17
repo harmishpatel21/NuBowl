@@ -9,9 +9,6 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from "@/component
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { 
-  Instagram, 
-  Twitter, 
-  Facebook, 
   Send,
   Phone, 
   Mail, 
@@ -23,6 +20,7 @@ import {
   Check,
   CheckCircle
 } from "lucide-react";
+import { FaFacebook, FaInstagram, FaTwitter } from "react-icons/fa6";
 
 const subscribeSchema = z.object({
   email: z.string().email("Please enter a valid email address")
@@ -185,21 +183,21 @@ export default function Footer() {
                 className="h-10 w-10 rounded-full bg-secondary/20 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors duration-300"
                 aria-label="Follow us on Instagram"
               >
-                <Instagram className="h-5 w-5" />
+                <FaInstagram className="h-5 w-5" />
               </a>
               <a 
                 href="#" 
                 className="h-10 w-10 rounded-full bg-secondary/20 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors duration-300"
                 aria-label="Follow us on Twitter"
               >
-                <Twitter className="h-5 w-5" />
+                <FaTwitter className="h-5 w-5" />
               </a>
               <a 
                 href="#" 
                 className="h-10 w-10 rounded-full bg-secondary/20 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors duration-300"
                 aria-label="Follow us on Facebook"
               >
-                <Facebook className="h-5 w-5" />
+                <FaFacebook className="h-5 w-5" />
               </a>
             </div>
           </div>
