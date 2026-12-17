@@ -1,16 +1,17 @@
 import type { Config } from "@netlify/functions";
+import { OUTSIDE_AREA_MESSAGE } from "../../shared/delivery";
+import { DELIVERY_WINDOW_MESSAGE } from "../../shared/dates";
 import { orderSchema } from "../../shared/order";
 import { getSupabase, json } from "../lib/supabase";
 
-/** Today's date in Toronto as YYYY-MM-DD. */
-function torontoToday(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto" }).format(new Date());
-}
+/** place_order() raises errcode 22023 (invalid_parameter_value) when it rejects an order. */
+const DB_VALIDATION_ERROR = "22023";
 
-function addDays(isoDate: string, days: number): string {
-  const d = new Date(`${isoDate}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
+/** Turn a place_order() rejection into a message the customer can act on. */
+function rejectionMessage(dbMessage: string | undefined): string {
+  if (dbMessage?.includes("outside delivery area")) return OUTSIDE_AREA_MESSAGE;
+  if (dbMessage?.includes("delivery date")) return DELIVERY_WINDOW_MESSAGE;
+  return "Please check your order details.";
 }
 
 export default async (req: Request) => {
@@ -21,18 +22,13 @@ export default async (req: Request) => {
     return json({ error: "Ordering is temporarily unavailable. Please call or email us." }, 503);
   }
 
+  // Validates everything, including the postal code area and the Toronto-time delivery window.
   const parsed = orderSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return json({ error: "Please check your order details.", issues: parsed.error.flatten() }, 400);
   }
   const order = parsed.data;
   if (order.company) return json({ error: "Invalid request" }, 400); // honeypot
-
-  const earliest = addDays(torontoToday(), 1);
-  const latest = addDays(torontoToday(), 30);
-  if (order.deliveryDate < earliest || order.deliveryDate > latest) {
-    return json({ error: "Please choose a delivery date between tomorrow and the next 30 days." }, 400);
-  }
 
   // The database computes the price from the pack (see supabase/schema.sql),
   // so totals can't be changed by the browser.
@@ -54,6 +50,11 @@ export default async (req: Request) => {
     })
     .single<{ order_number: string; total_cents: number }>();
 
+  if (error?.code === DB_VALIDATION_ERROR) {
+    // Only reachable if shared/ and supabase/schema.sql disagree, e.g. during a rollout.
+    console.warn("place_order rejected the order", error.message);
+    return json({ error: rejectionMessage(error.message) }, 400);
+  }
   if (error || !data) {
     console.error("place_order failed", error);
     return json({ error: "We couldn't save your order. Please try again or contact us." }, 500);

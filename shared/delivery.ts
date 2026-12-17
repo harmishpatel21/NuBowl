@@ -47,3 +47,9 @@ export function isInDeliveryArea(postalCode: string): boolean {
 }
 
 export const OUTSIDE_AREA_MESSAGE = `Sorry, we only deliver to ${DELIVERY_AREA_LIST} right now.`;
+
+/** "m1p4n7" / " M1P  4N7 " -> "M1P 4N7". Expects a code that already passes POSTAL_CODE_RE once upper-cased. */
+export function formatPostalCode(code: string): string {
+  const compact = code.replace(/\s+/g, "").toUpperCase();
+  return `${compact.slice(0, 3)} ${compact.slice(3)}`;
+}

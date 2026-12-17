@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { validOrder } from "../fixtures";
+import { OUTSIDE_AREA_MESSAGE } from "../../shared/delivery";
+import { DELIVERY_WINDOW_MESSAGE } from "../../shared/dates";
 
 const rpc = vi.fn();
 vi.mock("../../netlify/lib/supabase", async (importOriginal) => ({
@@ -25,7 +27,11 @@ describe("POST /api/orders", () => {
     rpc.mockReset();
     rpc.mockReturnValue({ single: () => Promise.resolve({ data: { order_number: "NB-300110-ABCDE", total_cents: 2398 }, error: null }) });
     vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
   });
+
+  const dbRejects = (message: string) =>
+    rpc.mockReturnValue({ single: () => Promise.resolve({ data: null, error: { code: "22023", message } }) });
 
   afterEach(() => vi.useRealTimers());
 
@@ -43,6 +49,45 @@ describe("POST /api/orders", () => {
     const payload = rpc.mock.calls[0][1].p;
     expect(payload).not.toHaveProperty("totalCents");
     expect(payload).not.toHaveProperty("company");
+  });
+
+  it("sends the postal code in one format whatever the customer typed", async () => {
+    await handler(post(validOrder({ postalCode: "m1p4n7" })));
+    expect(rpc.mock.calls[0][1].p.postalCode).toBe("M1P 4N7");
+  });
+
+  it("rejects a filled honeypot with a generic error that doesn't name the field", async () => {
+    const res = await handler(post(validOrder({ company: "Spam Inc" })));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "Invalid request" });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it.each([["a long string", "x".repeat(500)], ["a non-string", { a: 1 }]])(
+    "rejects a honeypot filled with %s without revealing the field",
+    async (_, company) => {
+      const res = await handler(post({ ...validOrder(), company }));
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ error: "Invalid request" });
+    },
+  );
+
+  it("returns 400 (not 500) for an impossible calendar date", async () => {
+    const res = await handler(post(validOrder({ deliveryDate: "2030-02-31" })));
+    expect(res.status).toBe(400);
+    expect((await res.json()).issues.fieldErrors.deliveryDate).toBeDefined();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["outside delivery area", OUTSIDE_AREA_MESSAGE],
+    ["invalid delivery date", DELIVERY_WINDOW_MESSAGE],
+    ["invalid customer details", "Please check your order details."],
+  ])("turns a database rejection (%s) into a 400 the customer can act on", async (dbMessage, expected) => {
+    dbRejects(dbMessage);
+    const res = await handler(post(validOrder()));
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toBe(expected);
   });
 
   it("rejects non-POST requests", async () => {

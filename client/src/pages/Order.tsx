@@ -25,15 +25,9 @@ import {
   isInDeliveryArea,
   normalizePostalCode,
 } from "@shared/delivery";
+import { DELIVERY_WINDOW_MESSAGE, deliveryWindow } from "@shared/dates";
 
 type FieldErrors = Partial<Record<string, string>>;
-
-function isoDate(d: Date) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
 
 function initialFromUrl() {
   const params = new URLSearchParams(window.location.search);
@@ -74,10 +68,8 @@ export default function OrderPage() {
   const postal = normalizePostalCode(details.postalCode);
   const outsideArea = POSTAL_CODE_RE.test(postal) && !isInDeliveryArea(postal);
 
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const maxDate = new Date();
-  maxDate.setDate(maxDate.getDate() + 30);
+  // Same Toronto-time window the server enforces, whatever the customer's time zone.
+  const dateWindow = deliveryWindow();
 
   const changeQty = (name: string, delta: number) => {
     setQty((prev) => {
@@ -117,6 +109,13 @@ export default function OrderPage() {
       ...details,
       paymentMethod: payment,
     };
+    const showFieldErrors = (fe: FieldErrors) => {
+      setErrors(fe);
+      // Wait for React to render the messages before scrolling to the first one.
+      requestAnimationFrame(() =>
+        document.querySelector("[data-error='true']")?.scrollIntoView({ behavior: "smooth", block: "center" }),
+      );
+    };
     const parsed = orderSchema.safeParse(payload);
     if (!parsed.success) {
       const fe: FieldErrors = {};
@@ -124,9 +123,13 @@ export default function OrderPage() {
         const key = String(issue.path[0] ?? "form");
         if (!fe[key]) fe[key] = issue.message;
       }
-      setErrors(fe);
-      document.querySelector("[data-error='true']")?.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
+      // The delivery window depends on "today": let the server decide it (its answer is shown
+      // inline), so a customer whose device clock is off isn't blocked locally.
+      if (fe.deliveryDate === DELIVERY_WINDOW_MESSAGE) delete fe.deliveryDate;
+      if (Object.keys(fe).length > 0) {
+        showFieldErrors(fe);
+        return;
+      }
     }
     setErrors({});
     setSubmitting(true);
@@ -137,6 +140,13 @@ export default function OrderPage() {
         body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
+      // Show the server's per-field messages next to the fields, as for client-side errors.
+      const serverFieldErrors: Record<string, string[] | undefined> | undefined = data.issues?.fieldErrors;
+      if (res.status === 400 && serverFieldErrors && Object.keys(serverFieldErrors).length > 0) {
+        const fe: FieldErrors = {};
+        for (const [key, messages] of Object.entries(serverFieldErrors)) if (messages?.[0]) fe[key] = messages[0];
+        showFieldErrors(fe);
+      }
       if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
       setPlaced(data as OrderResponse);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -329,8 +339,8 @@ export default function OrderPage() {
                   <Input
                     id="deliveryDate"
                     type="date"
-                    min={isoDate(tomorrow)}
-                    max={isoDate(maxDate)}
+                    min={dateWindow.earliest}
+                    max={dateWindow.latest}
                     value={details.deliveryDate}
                     onChange={setField("deliveryDate")}
                     className="mt-1.5"
@@ -342,10 +352,11 @@ export default function OrderPage() {
                   <Textarea id="notes" rows={3} placeholder="Allergies, buzzer code, delivery instructions…" value={details.notes} onChange={setField("notes")} className="mt-1.5" />
                   {errorText("notes")}
                 </div>
-                {/* Honeypot for bots — hidden from people and screen readers */}
+                {/* Honeypot for bots — hidden from people and screen readers. "website" attracts bots
+                    but isn't a field browsers autofill (unlike "company"), so real customers don't trip it. */}
                 <input
                   type="text"
-                  name="company"
+                  name="website"
                   tabIndex={-1}
                   autoComplete="off"
                   aria-hidden="true"

@@ -7,6 +7,7 @@ import {
   OUTSIDE_AREA_MESSAGE,
   POSTAL_CODE_EXAMPLE,
   POSTAL_CODE_RE,
+  formatPostalCode,
   isInDeliveryArea,
   normalizePostalCode,
 } from "./delivery";
@@ -14,6 +15,12 @@ import {
 describe("normalizePostalCode", () => {
   it("trims, upper-cases and collapses inner whitespace", () => {
     expect(normalizePostalCode("  m1p   4n7 ")).toBe("M1P 4N7");
+  });
+});
+
+describe("formatPostalCode", () => {
+  it.each(["m1p4n7", "M1P 4N7", " m1p  4n7 "])("formats %j as M1P 4N7", (code) => {
+    expect(formatPostalCode(code)).toBe("M1P 4N7");
   });
 });
 
