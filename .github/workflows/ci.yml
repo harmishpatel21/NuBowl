@@ -87,7 +87,7 @@ jobs:
             --json > deploy.json
           echo "url=$(node -p 'require("./deploy.json").deploy_url')" >> "$GITHUB_OUTPUT"
       - name: Comment preview URL on the PR
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           URL: ${{ steps.deploy.outputs.url }}
         with:
