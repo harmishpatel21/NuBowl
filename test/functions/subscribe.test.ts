@@ -31,6 +31,11 @@ describe("POST /api/subscribe", () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
+  it("rejects emails longer than 200 characters", async () => {
+    expect((await handler(post({ email: `${"a".repeat(195)}@b.com` }))).status).toBe(400);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
   it("rejects non-POST requests", async () => {
     expect((await handler(new Request("http://localhost/api/subscribe"))).status).toBe(405);
   });

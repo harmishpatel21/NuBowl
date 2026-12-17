@@ -3,7 +3,9 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { MAX_LEAD_DAYS, MIN_LEAD_DAYS } from "./dates";
 import { DELIVERY_AREAS, DELIVERY_FSAS } from "./delivery";
+import { MAX_QTY_PER_FLAVOUR } from "./order";
 import { DELIVERY_FEE_CENTS, PACKS, PAYMENT_METHODS } from "./pricing";
 
 const sql = readFileSync(path.resolve(__dirname, "..", "supabase", "schema.sql"), "utf8");
@@ -46,6 +48,20 @@ describe("supabase/schema.sql stays in sync with shared/", () => {
   it("checks the postal code only against the FSA list (no blanket M-prefix or pattern rule)", () => {
     // Any `or`, LIKE, regex match or 1-character prefix would let codes outside the list through.
     expect(areaSql).not.toMatch(/\bor\b|\blike\b|~|,\s*1\s*\)/i);
+  });
+
+  it("has the same delivery date window", () => {
+    expect(placeOrder).toContain(`v_date < v_today + ${MIN_LEAD_DAYS} or v_date > v_today + ${MAX_LEAD_DAYS}`);
+  });
+
+  it("caps cups per flavour at the same maximum", () => {
+    expect(placeOrder).toContain(`not between 1 and ${MAX_QTY_PER_FLAVOUR}`);
+  });
+
+  it("checks emails with the same pattern in place_order() and subscribe()", () => {
+    const patterns = [...sql.matchAll(/!~ '([^']+)'/g)].map((m) => m[1]);
+    expect(patterns).toHaveLength(2);
+    expect(patterns[0]).toBe(patterns[1]);
   });
 
   it("allows the same payment methods", () => {

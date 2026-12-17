@@ -2,7 +2,6 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
@@ -22,12 +21,10 @@ import {
 } from "lucide-react";
 import { FaFacebook, FaInstagram, FaTwitter } from "react-icons/fa6";
 import { DELIVERY_AREA_LIST } from "@shared/delivery";
+import { subscribeSchema, type SubscribeInput } from "@shared/subscribe";
 
-const subscribeSchema = z.object({
-  email: z.string().email("Please enter a valid email address")
-});
-
-type SubscribeFormValues = z.infer<typeof subscribeSchema>;
+// Same validation as /api/subscribe (trims, lower-cases, max 200 characters).
+type SubscribeFormValues = SubscribeInput;
 
 export default function Footer() {
   const [isSubmitting, setIsSubmitting] = useState(false);

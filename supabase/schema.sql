@@ -82,6 +82,13 @@ begin
   if v_count <> v_cups or jsonb_array_length(p->'flavours') > 20 then
     raise exception 'flavour count does not match pack' using errcode = '22023';
   end if;
+  -- Each flavour needs a name and 1-5 cups (MAX_QTY_PER_FLAVOUR in shared/order.ts).
+  if exists (
+    select 1 from jsonb_array_elements(p->'flavours') f
+    where coalesce(f->>'name', '') = '' or coalesce((f->>'qty')::int, 0) not between 1 and 5
+  ) then
+    raise exception 'invalid flavours' using errcode = '22023';
+  end if;
 
   if v_date is null or v_date < v_today + 1 or v_date > v_today + 30 then
     raise exception 'invalid delivery date' using errcode = '22023';
@@ -93,6 +100,7 @@ begin
 
   if length(coalesce(p->>'name', '')) not between 2 and 100
      or length(coalesce(p->>'email', '')) not between 3 and 200
+     or coalesce(p->>'email', '') !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'
      or length(coalesce(p->>'phone', '')) not between 9 and 20
      or length(coalesce(p->>'address', '')) not between 5 and 200
      or length(coalesce(p->>'city', '')) not between 2 and 80
