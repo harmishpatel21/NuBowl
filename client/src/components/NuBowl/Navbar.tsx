@@ -1,5 +1,4 @@
 import { motion } from "framer-motion";
-import { useState, useEffect } from "react";
 import { Menu, X, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
@@ -22,7 +21,6 @@ const navLinks = [
 
 export default function Navbar({
   isScrolled,
-  isMobile,
   showMobileMenu,
   toggleMobileMenu,
   closeMobileMenu

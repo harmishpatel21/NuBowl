@@ -12,8 +12,7 @@ import {
   Instagram, 
   Twitter, 
   Facebook, 
-  Send, 
-  MapPin, 
+  Send,
   Phone, 
   Mail, 
   Clock, 
@@ -58,7 +57,7 @@ export default function Footer() {
       setTimeout(() => {
         setIsSuccess(false);
       }, 3000);
-    } catch (error) {
+    } catch {
       toast({
         title: "Something went wrong",
         description: "Please try again later",

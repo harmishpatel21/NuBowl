@@ -10,10 +10,9 @@ import { formatCents, getPack, type PackId } from "@shared/pricing";
 const singlePrice = formatCents(getPack("single")!.priceCents);
 const trioPrice = formatCents(getPack("trio")!.priceCents);
 const familyPrice = formatCents(getPack("family")!.priceCents);
-import { ShoppingCart, Truck, Clock, Star, Settings, Phone } from "lucide-react";
+import { ShoppingCart, Clock, Star, Phone } from "lucide-react";
 
 export default function Menu() {
-  const [activeTab, setActiveTab] = useState("oats");
   const [selectedProduct, setSelectedProduct] = useState<number | null>(null);
   const [, navigate] = useLocation();
   const orderPack = (pack: PackId, flavour: string) =>
@@ -62,7 +61,7 @@ export default function Menu() {
           </p>
         </motion.div>
         
-        <Tabs defaultValue="oats" className="w-full" onValueChange={setActiveTab}>
+        <Tabs defaultValue="oats" className="w-full">
           <div className="flex justify-center mb-16">
             <TabsList className="inline-flex rounded-full p-1.5 shadow-lg bg-white/80 backdrop-blur-sm">
               <TabsTrigger 

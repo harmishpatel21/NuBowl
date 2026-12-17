@@ -8,7 +8,6 @@ import Contact from "@/components/NuBowl/Contact";
 import Footer from "@/components/NuBowl/Footer";
 import { PricingSection } from "@/pages/Price";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { motion } from "framer-motion";
 
 export default function Home() {
   const [isScrolled, setIsScrolled] = useState(false);

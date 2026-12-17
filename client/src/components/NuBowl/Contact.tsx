@@ -3,13 +3,12 @@ import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Mail, Phone, MapPin, Send, Instagram, Twitter, Facebook, Check } from "lucide-react";
+import { Mail, Phone, Send, Instagram, Twitter, Facebook, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
 import { Badge } from "@/components/ui/badge";
 
 const contactFormSchema = z.object({
@@ -57,7 +56,7 @@ export default function Contact() {
       setIsSuccess(true);
       form.reset();
       setTimeout(() => setIsSuccess(false), 3000);
-    } catch (error) {
+    } catch {
       toast({
         title: "Something went wrong",
         description: "Please try again later",
