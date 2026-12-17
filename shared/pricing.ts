@@ -18,7 +18,7 @@ export const PACKS: Pack[] = [
   { id: "family", name: "Family Pack", cups: 5, priceCents: 3299, freeDelivery: true },
 ];
 
-/** Flat GTA delivery fee for packs without free delivery. */
+/** Flat delivery fee for packs without free delivery. */
 export const DELIVERY_FEE_CENTS = 499;
 
 export const PAYMENT_METHODS = {

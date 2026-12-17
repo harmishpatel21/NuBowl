@@ -101,18 +101,20 @@ begin
     raise exception 'invalid customer details' using errcode = '22023';
   end if;
 
-  -- GTA delivery area (keep in sync with shared/delivery.ts).
+  -- Delivery area: Brampton, Etobicoke, North York, Scarborough, Vaughan
+  -- (keep in sync with shared/delivery.ts).
   if not (
-    left(upper(p->>'postalCode'), 1) = 'M'
-    or left(upper(p->>'postalCode'), 3) = any (array[
-      -- Peel
-      'L4T','L4V','L4W','L4X','L4Y','L4Z','L5A','L5B','L5C','L5E','L5G','L5H','L5J','L5K','L5L','L5M','L5N','L5P','L5R','L5S','L5T','L5V','L5W','L6P','L6R','L6S','L6T','L6V','L6W','L6X','L6Y','L6Z','L7A','L7C','L7E','L7K',
-      -- York
-      'L3P','L3R','L3S','L3T','L3X','L3Y','L4A','L4B','L4C','L4E','L4G','L4H','L4J','L4K','L4L','L4P','L4S','L6A','L6B','L6C','L6E','L6G','L7B','L9N',
-      -- Durham
-      'L1B','L1C','L1E','L1G','L1H','L1J','L1K','L1L','L1M','L1N','L1P','L1R','L1S','L1T','L1V','L1W','L1X','L1Y','L1Z','L9L','L9P',
-      -- Halton
-      'L6H','L6J','L6K','L6L','L6M','L7G','L7J','L7L','L7M','L7N','L7P','L7R','L7S','L7T','L9E','L9T'
+    left(upper(p->>'postalCode'), 3) = any (array[
+      -- Brampton
+      'L6P','L6R','L6S','L6T','L6V','L6W','L6X','L6Y','L6Z','L7A',
+      -- Etobicoke
+      'M8V','M8W','M8X','M8Y','M8Z','M9A','M9B','M9C','M9P','M9R','M9V','M9W',
+      -- North York
+      'M2H','M2J','M2K','M2L','M2M','M2N','M2P','M2R','M3A','M3B','M3C','M3H','M3J','M3K','M3L','M3M','M3N','M4A','M5M','M6A','M6B','M6L','M9L','M9M',
+      -- Scarborough
+      'M1B','M1C','M1E','M1G','M1H','M1J','M1K','M1L','M1M','M1N','M1P','M1R','M1S','M1T','M1V','M1W','M1X',
+      -- Vaughan
+      'L4H','L4J','L4K','L4L','L6A'
     ])
   ) then
     raise exception 'outside delivery area' using errcode = '22023';

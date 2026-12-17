@@ -1,16 +1,39 @@
-// Delivery area: the Greater Toronto Area (City of Toronto + Peel, York, Durham
-// and Halton regions), matched by the first 3 characters of the postal code.
-// Rural "L0x" codes are left out because they also cover areas outside the GTA.
-// Keep this list in sync with place_order() in supabase/schema.sql.
+// Delivery area: Brampton, Etobicoke, North York, Scarborough and Vaughan,
+// matched by the first 3 characters of the postal code (the FSA).
+// FSA boundaries only roughly follow city/district lines, so a few edge streets
+// may fall on the wrong side. Rural "L0x" codes (e.g. Kleinburg L0J) are left out
+// because they also cover areas outside these cities.
+// Keep this list in sync with place_order() in supabase/schema.sql
+// (shared/schema-sync.test.ts checks it).
 
-const REGION_FSAS = {
-  Peel: "L4T L4V L4W L4X L4Y L4Z L5A L5B L5C L5E L5G L5H L5J L5K L5L L5M L5N L5P L5R L5S L5T L5V L5W L6P L6R L6S L6T L6V L6W L6X L6Y L6Z L7A L7C L7E L7K",
-  York: "L3P L3R L3S L3T L3X L3Y L4A L4B L4C L4E L4G L4H L4J L4K L4L L4P L4S L6A L6B L6C L6E L6G L7B L9N",
-  Durham: "L1B L1C L1E L1G L1H L1J L1K L1L L1M L1N L1P L1R L1S L1T L1V L1W L1X L1Y L1Z L9L L9P",
-  Halton: "L6H L6J L6K L6L L6M L7G L7J L7L L7M L7N L7P L7R L7S L7T L9E L9T",
-};
+export interface DeliveryArea {
+  name: string;
+  fsas: readonly string[];
+}
 
-export const GTA_FSAS: ReadonlySet<string> = new Set(Object.values(REGION_FSAS).join(" ").split(" "));
+export const DELIVERY_AREAS: readonly DeliveryArea[] = [
+  { name: "Brampton", fsas: "L6P L6R L6S L6T L6V L6W L6X L6Y L6Z L7A".split(" ") },
+  { name: "Etobicoke", fsas: "M8V M8W M8X M8Y M8Z M9A M9B M9C M9P M9R M9V M9W".split(" ") },
+  {
+    name: "North York",
+    fsas: "M2H M2J M2K M2L M2M M2N M2P M2R M3A M3B M3C M3H M3J M3K M3L M3M M3N M4A M5M M6A M6B M6L M9L M9M".split(" "),
+  },
+  {
+    name: "Scarborough",
+    fsas: "M1B M1C M1E M1G M1H M1J M1K M1L M1M M1N M1P M1R M1S M1T M1V M1W M1X".split(" "),
+  },
+  { name: "Vaughan", fsas: "L4H L4J L4K L4L L6A".split(" ") },
+];
+
+export const DELIVERY_AREA_NAMES: readonly string[] = DELIVERY_AREAS.map((a) => a.name);
+
+export const DELIVERY_FSAS: ReadonlySet<string> = new Set(DELIVERY_AREAS.flatMap((a) => a.fsas));
+
+/** "Brampton, Etobicoke, North York, Scarborough and Vaughan" */
+export const DELIVERY_AREA_LIST = `${DELIVERY_AREA_NAMES.slice(0, -1).join(", ")} and ${DELIVERY_AREA_NAMES.at(-1)}`;
+
+/** An in-area postal code to show as an example (Scarborough Town Centre). */
+export const POSTAL_CODE_EXAMPLE = "M1P 4N7";
 
 export const POSTAL_CODE_RE = /^[A-Z]\d[A-Z] ?\d[A-Z]\d$/;
 
@@ -18,11 +41,9 @@ export function normalizePostalCode(code: string): string {
   return code.trim().toUpperCase().replace(/\s+/g, " ");
 }
 
-/** True if a (valid) Canadian postal code is inside our GTA delivery area. Toronto codes all start with M. */
+/** True if a (valid) Canadian postal code is inside one of our delivery areas. */
 export function isInDeliveryArea(postalCode: string): boolean {
-  const fsa = normalizePostalCode(postalCode).slice(0, 3);
-  return fsa.startsWith("M") || GTA_FSAS.has(fsa);
+  return DELIVERY_FSAS.has(normalizePostalCode(postalCode).slice(0, 3));
 }
 
-export const OUTSIDE_AREA_MESSAGE =
-  "Sorry, we only deliver within the Greater Toronto Area (Toronto, Peel, York, Durham and Halton) right now.";
+export const OUTSIDE_AREA_MESSAGE = `Sorry, we only deliver to ${DELIVERY_AREA_LIST} right now.`;

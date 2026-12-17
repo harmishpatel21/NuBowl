@@ -2,6 +2,7 @@ import { CheckCircle, Truck } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { PACKS, computeTotals, formatCents } from "@shared/pricing";
+import { DELIVERY_AREA_LIST } from "@shared/delivery";
 
 /** "Choose Your Pack" section, used on the home page and at /price. */
 export function PricingSection() {
@@ -26,7 +27,7 @@ export function PricingSection() {
           >
             {pack.freeDelivery && (
               <span className="absolute top-4 right-4 bg-accent text-white text-xs px-3 py-1 rounded-full font-semibold flex items-center gap-1">
-                <Truck className="w-4 h-4" /> Free GTA Delivery
+                <Truck className="w-4 h-4" /> Free Delivery
               </span>
             )}
             <h3 className="text-xl font-semibold text-primary mb-2 font-poppins">{pack.name}</h3>
@@ -36,8 +37,8 @@ export function PricingSection() {
             <div className="text-5xl font-bold text-accent mb-2">{formatCents(pack.priceCents)}</div>
             <div className="text-base text-gray-600 mb-4">
               {pack.freeDelivery
-                ? "+ Free delivery in GTA"
-                : `+ ${formatCents(computeTotals(pack).deliveryCents)} GTA delivery`}
+                ? "+ Free delivery"
+                : `+ ${formatCents(computeTotals(pack).deliveryCents)} delivery`}
             </div>
             <ul className="text-sm text-gray-700 mb-6 flex flex-col gap-2">
               <li className="flex items-center gap-2">
@@ -54,7 +55,7 @@ export function PricingSection() {
         ))}
       </div>
       <div className="mt-10 text-center text-gray-500 text-sm max-w-lg mx-auto">
-        <span className="font-semibold text-primary">Note:</span> Delivery is available across the GTA. Delivery is
+        <span className="font-semibold text-primary">Note:</span> We deliver to {DELIVERY_AREA_LIST}. Delivery is
         free with the Family Pack; other packs have a flat {formatCents(computeTotals(PACKS[0]).deliveryCents)} delivery
         fee. You can select any flavours from our menu and mix &amp; match in your pack.
       </div>

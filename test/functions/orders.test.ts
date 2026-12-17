@@ -34,7 +34,7 @@ describe("POST /api/orders", () => {
     expect(res.status).toBe(201);
     expect(await res.json()).toEqual({ orderNumber: "NB-300110-ABCDE", totalCents: 2398 });
     expect(rpc).toHaveBeenCalledWith("place_order", {
-      p: expect.objectContaining({ pack: "trio", postalCode: "M5V 2T6", notes: "" }),
+      p: expect.objectContaining({ pack: "trio", postalCode: "M1P 4N7", notes: "" }),
     });
   });
 
@@ -56,6 +56,21 @@ describe("POST /api/orders", () => {
     const body = await res.json();
     expect(body.issues.fieldErrors.postalCode).toBeDefined();
     expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("rejects a downtown Toronto postal code without calling the database", async () => {
+    const res = await handler(post(validOrder({ postalCode: "M5V 2T6" })));
+    expect(res.status).toBe(400);
+    expect((await res.json()).issues.fieldErrors.postalCode).toBeDefined();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["Brampton", "L6Y 1N2"],
+    ["Etobicoke", "M9C 1A1"],
+    ["Vaughan", "L4K 1A1"],
+  ])("places orders in %s", async (_, postalCode) => {
+    expect((await handler(post(validOrder({ postalCode })))).status).toBe(201);
   });
 
   it("returns 400 for a malformed JSON body", async () => {
