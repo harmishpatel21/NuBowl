@@ -57,7 +57,8 @@ jobs:
 
   deploy-preview:
     name: Deploy preview
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    # Dependabot PRs can't read repo secrets, so they get checks only (no preview).
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 15
