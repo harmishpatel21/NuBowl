@@ -3,7 +3,8 @@ import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Mail, Phone, Send, Instagram, Twitter, Facebook, Check } from "lucide-react";
+import { Mail, Phone, Send, Check } from "lucide-react";
+import { FaFacebook, FaInstagram, FaTwitter } from "react-icons/fa6";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -143,21 +144,21 @@ export default function Contact() {
                     className="h-10 w-10 rounded-full bg-secondary/20 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors duration-300"
                     aria-label="Follow us on Instagram"
                   >
-                    <Instagram className="h-5 w-5" />
+                    <FaInstagram className="h-5 w-5" />
                   </a>
                   <a
                     href="#"
                     className="h-10 w-10 rounded-full bg-secondary/20 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors duration-300"
                     aria-label="Follow us on Twitter"
                   >
-                    <Twitter className="h-5 w-5" />
+                    <FaTwitter className="h-5 w-5" />
                   </a>
                   <a
                     href="#"
                     className="h-10 w-10 rounded-full bg-secondary/20 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors duration-300"
                     aria-label="Follow us on Facebook"
                   >
-                    <Facebook className="h-5 w-5" />
+                    <FaFacebook className="h-5 w-5" />
                   </a>
                 </div>
               </div>
