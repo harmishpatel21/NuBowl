@@ -51,20 +51,14 @@ jobs:
             ' >> "$GITHUB_STEP_SUMMARY"
           fi
       - run: npm run build
-      # Reports advisories on the run page without failing the build: the current
-      # critical one is in Vite (build tool), which needs a major upgrade to fix.
-      # Dependabot opens upgrade PRs; make this blocking again once Vite is upgraded.
-      - name: Audit production dependencies
-        run: |
-          if ! npm audit --omit=dev --audit-level=critical > audit.txt 2>&1; then
-            echo "::warning::npm audit found critical advisories (see step log)"
-            { echo "### ⚠️ npm audit (critical)"; echo '```'; grep -B1 "Severity: critical" audit.txt || tail -5 audit.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          fi
-          cat audit.txt
+      # Fails on high/critical advisories in any dependency (the build tools ship the site too).
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
 
   deploy-preview:
     name: Deploy preview
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    # Dependabot PRs can't read repo secrets, so they get checks only (no preview).
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 15

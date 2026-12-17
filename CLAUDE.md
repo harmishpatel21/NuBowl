@@ -13,7 +13,7 @@ Marketing site + online ordering for NuBowl (healthy oats & smoothies, GTA deliv
 npm run dev            # Vite dev server on :4000 (no API; use `npx netlify-cli dev` for functions)
 npm run check          # tsc type-check
 npm run lint           # eslint
-npm run test           # vitest (unit + function tests)
+npm run test           # vitest (unit + function tests) — use this, not bare `npx vitest` (Windows drive-letter workaround in scripts/vitest.mjs)
 npm run test:coverage
 npm run build          # -> dist/
 npm run verify         # check + lint + test + build — run before every PR
@@ -27,6 +27,7 @@ npm run verify         # check + lint + test + build — run before every PR
 - `client/src/components/ui/` is generated shadcn/ui code — don't hand-edit unless necessary.
 - Use the public anon/publishable Supabase key only. Never add the service-role key. Never commit `.env`.
 - Path aliases: `@/` → `client/src/`, `@shared/` → `shared/`.
+- **Lockfile:** CI runs `npm ci` on Linux. A `package-lock.json` written by `npm install` on Windows can lay out optional peer deps (`ajv`, `picomatch`) differently, and Linux `npm ci` then fails with "package.json and package-lock.json are not in sync". Fix by regenerating the lockfile on Linux (WSL/Docker: `npm install` in a copy, then copy `package-lock.json` back) — don't hand-edit it. Prefer letting Dependabot (Linux) do dependency bumps.
 
 ## SDLC
 1. **Plan** — non-trivial work starts with the `planner` agent (or `/feature`), producing a short plan with acceptance criteria and test cases.

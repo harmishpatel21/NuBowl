@@ -43,7 +43,7 @@ export const orderSchema = z
     const count = o.flavours.reduce((n, f) => n + f.qty, 0);
     if (pack && count !== pack.cups) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["flavours"],
         message: `Pick exactly ${pack.cups} cup${pack.cups > 1 ? "s" : ""} (you have ${count})`,
       });

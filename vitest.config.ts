@@ -1,6 +1,9 @@
 import { defineConfig } from "vitest/config";
 import path from "path";
 
+// Run tests through `npm run test*` (scripts/vitest.mjs), not bare `npx vitest`:
+// the wrapper works around a Vitest 5 Windows drive-letter bug.
+
 export default defineConfig({
   resolve: {
     alias: {
