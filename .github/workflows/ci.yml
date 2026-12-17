@@ -58,7 +58,7 @@ jobs:
         run: |
           if ! npm audit --omit=dev --audit-level=critical > audit.txt 2>&1; then
             echo "::warning::npm audit found critical advisories (see step log)"
-            { echo "### ⚠️ npm audit (critical)"; echo '```'; grep -B1 "Severity: critical" audit.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            { echo "### ⚠️ npm audit (critical)"; echo '```'; grep -B1 "Severity: critical" audit.txt || tail -5 audit.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
           cat audit.txt
 
